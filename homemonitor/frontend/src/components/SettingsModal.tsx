@@ -1,0 +1,198 @@
+import React, { useState, useEffect } from 'react';
+import { main } from '../../wailsjs/go/models';
+import { GetStates } from '../../wailsjs/go/main/HomeAssistant';
+import { X } from 'lucide-react';
+import './SettingsModal.css';
+
+interface SettingsModalProps {
+    onClose: () => void;
+    onSaveBlock: (block: main.BlockConfig) => void;
+    initialBlock?: main.BlockConfig;
+}
+
+const blockTypes = [
+    { type: 'weather', label: 'Weather', requiresSettings: false },
+    { type: 'system_stats', label: 'System Stats', requiresSettings: false },
+    { type: 'ha_entity', label: 'Home Assistant Entity', requiresSettings: true },
+    { type: 'calendar', label: 'Calendar', requiresSettings: false },
+    { type: 'f1', label: 'F1 Schedule', requiresSettings: false },
+    { type: 'bin', label: 'Bin Collection', requiresSettings: false },
+    { type: 'ecoflow', label: 'EcoFlow', requiresSettings: false },
+    { type: 'hildebrand', label: 'Hildebrand Energy', requiresSettings: false },
+    { type: 'hildebrand12d', label: 'Hildebrand Energy 12D', requiresSettings: false },
+];
+
+const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, initialBlock }) => {
+    const [selectedType, setSelectedType] = useState(initialBlock ? initialBlock.type : blockTypes[0].type);
+    const [settings, setSettings] = useState<any>(initialBlock ? initialBlock.settings : {});
+    const [refreshInterval, setRefreshInterval] = useState(initialBlock ? initialBlock.refresh_interval : 60);
+    const [haEntities, setHaEntities] = useState<main.HAState[]>([]);
+    
+    useEffect(() => {
+        if (selectedType === 'ha_entity') {
+            GetStates()
+                .then(states => setHaEntities(states || []))
+                .catch(err => console.error("Error fetching HA entities:", err));
+        }
+    }, [selectedType]);
+
+    const selectedBlockInfo = blockTypes.find(b => b.type === selectedType);
+
+    const handleSave = () => {
+        const block = initialBlock || new main.BlockConfig();
+        if (!initialBlock) {
+            block.id = `${selectedType}_${Date.now()}`;
+            if (selectedType === 'ha_entity' && settings.display_type && settings.display_type.startsWith('small_')) {
+                block.grid_w = 2;
+                block.grid_h = 1;
+            } else {
+                block.grid_w = 3;
+                block.grid_h = 2;
+            }
+            block.grid_x = 0;
+            block.grid_y = 999; // Place at the bottom
+        }
+        block.type = selectedType;
+        block.refresh_interval = refreshInterval;
+        block.settings = settings;
+
+        onSaveBlock(block);
+    };
+
+    return (
+        <div className="modal-overlay">
+            <div className="modal-content">
+                <div className="modal-header">
+                    <h2>{initialBlock ? 'Edit Block' : 'Add Block'}</h2>
+                    <button className="close-btn" onClick={onClose}><X size={24} /></button>
+                </div>
+                
+                <div className="modal-body">
+                    <div className="form-group">
+                        <label>Block Type</label>
+                        <select 
+                            value={selectedType} 
+                            onChange={(e) => {
+                                setSelectedType(e.target.value);
+                                setSettings({});
+                            }}
+                            className="form-control"
+                            disabled={!!initialBlock}
+                        >
+                            {blockTypes.map(bt => (
+                                <option key={bt.type} value={bt.type}>{bt.label}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {selectedBlockInfo?.type === 'ha_entity' && (
+                        <>
+                            <div className="form-group">
+                                <label>Display Name</label>
+                                <input 
+                                    type="text" 
+                                    className="form-control"
+                                    value={settings.name || ''} 
+                                    onChange={e => setSettings({...settings, name: e.target.value})}
+                                    placeholder="e.g. Living Room Light"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Entity</label>
+                                {haEntities.length > 0 ? (
+                                    <select 
+                                        className="form-control"
+                                        value={settings.entity_id || ''}
+                                        onChange={e => setSettings({...settings, entity_id: e.target.value})}
+                                    >
+                                        <option value="">Select an entity...</option>
+                                        {haEntities.map(entity => (
+                                            <option key={entity.entity_id} value={entity.entity_id}>
+                                                {entity.attributes?.friendly_name || entity.entity_id} ({entity.entity_id})
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <input 
+                                        type="text" 
+                                        className="form-control"
+                                        value={settings.entity_id || ''} 
+                                        onChange={e => setSettings({...settings, entity_id: e.target.value})}
+                                        placeholder="e.g. light.living_room (loading entities...)"
+                                    />
+                                )}
+                            </div>
+                            <div className="form-group">
+                                <label>Display Type</label>
+                                <select 
+                                    className="form-control"
+                                    value={settings.display_type || 'medium_switch'}
+                                    onChange={e => setSettings({...settings, display_type: e.target.value})}
+                                >
+                                    <option value="medium_switch">Medium Switch (Default)</option>
+                                    <option value="small_switch">Small Switch (Half Size)</option>
+                                    <option value="medium_info">Medium Info (Value Only)</option>
+                                    <option value="small_info">Small Info (Half Size, Value Only)</option>
+                                </select>
+                            </div>
+                        </>
+                    )}
+
+                    {selectedBlockInfo?.type === 'weather' && (
+                        <>
+                            <div className="form-group">
+                                <label>Location Name</label>
+                                <input 
+                                    type="text" 
+                                    className="form-control"
+                                    value={settings.location_name || ''} 
+                                    onChange={e => setSettings({...settings, location_name: e.target.value})}
+                                    placeholder="e.g. London"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Latitude</label>
+                                <input 
+                                    type="text" 
+                                    className="form-control"
+                                    value={settings.lat || ''} 
+                                    onChange={e => setSettings({...settings, lat: e.target.value})}
+                                    placeholder="e.g. 51.5072"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Longitude</label>
+                                <input 
+                                    type="text" 
+                                    className="form-control"
+                                    value={settings.lon || ''} 
+                                    onChange={e => setSettings({...settings, lon: e.target.value})}
+                                    placeholder="e.g. 0.1276"
+                                />
+                            </div>
+                        </>
+                    )}
+
+                    <div className="form-group">
+                        <label>Refresh Interval (seconds)</label>
+                        <input 
+                            type="number" 
+                            className="form-control"
+                            value={refreshInterval} 
+                            onChange={e => setRefreshInterval(parseInt(e.target.value) || 60)}
+                            min="1"
+                        />
+                    </div>
+                    
+                </div>
+                
+                <div className="modal-footer">
+                    <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+                    <button className="btn btn-primary" onClick={handleSave}>{initialBlock ? 'Save Block' : 'Add Block'}</button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default SettingsModal;

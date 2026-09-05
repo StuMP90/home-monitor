@@ -1,0 +1,34 @@
+package main
+
+import (
+	"context"
+)
+
+// App struct
+type App struct {
+	ctx           context.Context
+	ConfigManager *ConfigManager
+}
+
+// NewApp creates a new App application struct
+func NewApp() *App {
+	return &App{
+		ConfigManager: NewConfigManager(),
+	}
+}
+
+// startup is called when the app starts. The context is saved
+// so we can call the runtime methods
+func (a *App) startup(ctx context.Context) {
+	a.ctx = ctx
+}
+
+// GetConfig returns the current configuration to the frontend
+func (a *App) GetConfig() Config {
+	return a.ConfigManager.GetConfig()
+}
+
+// SaveConfig saves the updated configuration from the frontend
+func (a *App) SaveConfig(config Config) error {
+	return a.ConfigManager.SetConfig(config)
+}

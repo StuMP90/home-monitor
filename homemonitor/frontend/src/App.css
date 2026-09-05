@@ -1,0 +1,387 @@
+.app-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Toolbar (Edit Mode) */
+.toolbar {
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--panel-border);
+    padding: 12px 24px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 100;
+}
+
+.toolbar-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.toolbar-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.toolbar-btn.save-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    margin-left: auto;
+}
+
+.toolbar-btn.save-btn:hover {
+    background: var(--accent-hover);
+}
+
+/* Hidden Edit Toggle */
+.hidden-edit-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    opacity: 0;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    z-index: 100;
+}
+
+.hidden-edit-toggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    opacity: 1;
+}
+
+/* Show toggle slightly when hovering near top right */
+.app-container:not(.edit-mode):hover .hidden-edit-toggle {
+    opacity: 0.3;
+}
+
+/* Grid System */
+.grid-container {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
+}
+
+.edit-mode .grid-container {
+    background-size: 50px 50px;
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+.grid-item {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.edit-mode .grid-item {
+    cursor: grab;
+    border: 1px dashed rgba(255, 255, 255, 0.3);
+}
+
+.edit-mode .grid-item:active {
+    cursor: grabbing;
+}
+
+.edit-mode .grid-item:hover {
+    border-color: var(--accent);
+}
+
+.grid-item-content {
+    padding: 16px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.grid-item-content h3 {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* React Grid Layout Overrides */
+.react-grid-item.react-grid-placeholder {
+    background: var(--accent) !important;
+    opacity: 0.2 !important;
+    border-radius: 12px;
+}
+
+.react-resizable-handle {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.edit-mode .react-resizable-handle {
+    opacity: 1;
+}
+
+.react-resizable-handle::after {
+    border-right: 2px solid var(--text-muted) !important;
+    border-bottom: 2px solid var(--text-muted) !important;
+}
+
+/* Block Specific Styles */
+.block-controls {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 6px;
+    z-index: 10;
+}
+
+.remove-block-btn, .edit-block-btn {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-main);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.remove-block-btn:hover {
+    background: rgba(255, 0, 0, 0.8);
+    border-color: rgba(255, 0, 0, 0.8);
+}
+
+.edit-block-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.weather-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    justify-content: center;
+}
+
+.weather-main {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.weather-temp {
+    display: flex;
+    flex-direction: column;
+}
+
+.temp-value {
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.temp-desc {
+    color: var(--text-muted);
+}
+
+.weather-details {
+    display: flex;
+    gap: 16px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    height: 100%;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.stat-value {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.ha-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 20px;
+}
+
+.ha-icon-wrapper {
+    padding: 20px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.ha-icon-wrapper.active {
+    background: rgba(234, 179, 8, 0.2); /* Warning/Yellow tint */
+}
+
+.ha-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ha-toggle-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ha-state-text {
+    font-weight: 600;
+    font-size: 18px;
+}
+
+/* Small HA Block Styles */
+.small-block {
+    justify-content: center;
+}
+
+.ha-header-small {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.ha-title-small {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 8px;
+}
+
+.ha-value-small {
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ha-toggle-btn.small {
+    padding: 0;
+}
+
+/* Medium Info HA Block Styles */
+.ha-value-large {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+/* Helpers */
+.text-warning { color: var(--warning); }
+.text-accent { color: var(--accent); }
+.text-success { color: var(--success); }
+.text-danger { color: var(--danger); }
+.text-muted { color: var(--text-muted); }
+
+/* F1 Block */
+.f1-content { display: flex; flex-direction: column; gap: 8px; justify-content: center; height: 100%; }
+.f1-banner-container { width: 100%; display: flex; justify-content: center; overflow: hidden; border-radius: 4px; margin-bottom: 4px; }
+.f1-banner-img { max-width: 100%; max-height: 100px; object-fit: contain; }
+.next-race-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.next-race-details { display: flex; gap: 16px; margin-bottom: 12px; }
+.future-races { border-top: 1px solid var(--panel-border); padding-top: 12px; }
+.future-race { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-muted); }
+
+/* Calendar Block */
+.calendar-content { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; height: calc(100% - 30px); }
+.calendar-event { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.calendar-event:last-child { border-bottom: none; }
+.event-time { min-width: 70px; display: flex; flex-direction: column; font-size: 13px; }
+.event-date { font-weight: 600; }
+.event-details { display: flex; flex-direction: column; flex: 1; }
+.event-summary { font-size: 14px; font-weight: 500; }
+
+/* Dudley Bin Block */
+.bin-content { display: flex; flex-direction: column; gap: 16px; justify-content: center; height: 100%; }
+.next-collection-date { font-size: 24px; font-weight: 700; text-transform: uppercase; }
+.bins-to-put-out { display: flex; gap: 12px; }
+.bin-item { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 6px; border-left: 4px solid; }
+.bin-type { font-weight: 600; text-transform: capitalize; }
+
+/* EcoFlow Block */
+.ecoflow-content { display: flex; flex-direction: column; gap: 16px; justify-content: center; height: 100%; }
+.power-display { display: flex; align-items: center; gap: 12px; }
+.power-value { display: flex; align-items: baseline; gap: 4px; }
+.power-value .value { font-size: 42px; font-weight: 700; }
+.power-value .unit { font-size: 20px; color: var(--text-muted); }
+.ecoflow-details { display: flex; gap: 16px; }
+
+/* Hildebrand Block */
+.energy-content { display: flex; flex-direction: column; gap: 12px; justify-content: center; height: 100%; }
+.energy-item { display: flex; align-items: center; gap: 16px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; }
+.energy-details { display: flex; flex-direction: column; }
+.energy-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+.energy-value { font-size: 20px; font-weight: 700; }
+
+.inline-icon { vertical-align: text-bottom; margin-right: 4px; }
+.loading { justify-content: center; align-items: center; color: var(--text-muted); }
