@@ -71,16 +71,18 @@ const HomeAssistantBlock: React.FC<HomeAssistantBlockProps> = ({ config }) => {
 
     if (isSmall) {
         return (
-            <div className={`grid-item-content ha-block small-block ${displayType}`}>
+            <div className={`grid-item-content ha-block small-block ${displayType} ${isOn && !isInfo ? 'active' : ''}`}>
                 <div className="ha-header-small">
                     <span className="ha-title-small" title={friendlyName}>{friendlyName}</span>
                     {isInfo ? (
                         <span className="ha-value-small">{displayValue}</span>
                     ) : (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span className="ha-state-text" style={{ fontSize: '14px' }}>{isOn ? 'ON' : 'OFF'}</span>
+                            <span className={`ha-state-text ${isOn ? 'text-warning' : 'text-muted'}`} style={{ fontSize: '14px' }}>
+                                {isOn ? 'ON' : 'OFF'}
+                            </span>
                             <button className="ha-toggle-btn small" onClick={toggleDevice}>
-                                {isOn ? <ToggleRight size={28} className="text-accent" /> : <ToggleLeft size={28} className="text-muted" />}
+                                {isOn ? <ToggleRight size={32} className="text-warning" /> : <ToggleLeft size={32} className="text-muted" />}
                             </button>
                         </div>
                     )}

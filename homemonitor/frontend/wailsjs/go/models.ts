@@ -1,38 +1,3 @@
-export namespace disk {
-	
-	export class UsageStat {
-	    path: string;
-	    fstype: string;
-	    total: number;
-	    free: number;
-	    used: number;
-	    usedPercent: number;
-	    inodesTotal: number;
-	    inodesUsed: number;
-	    inodesFree: number;
-	    inodesUsedPercent: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new UsageStat(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.path = source["path"];
-	        this.fstype = source["fstype"];
-	        this.total = source["total"];
-	        this.free = source["free"];
-	        this.used = source["used"];
-	        this.usedPercent = source["usedPercent"];
-	        this.inodesTotal = source["inodesTotal"];
-	        this.inodesUsed = source["inodesUsed"];
-	        this.inodesFree = source["inodesFree"];
-	        this.inodesUsedPercent = source["inodesUsedPercent"];
-	    }
-	}
-
-}
-
 export namespace main {
 	
 	export class BlockConfig {
@@ -59,6 +24,30 @@ export namespace main {
 	        this.grid_h = source["grid_h"];
 	        this.refresh_interval = source["refresh_interval"];
 	        this.settings = source["settings"];
+	    }
+	}
+	export class CPUStat {
+	    usage: number[];
+	    model: string;
+	    frequency: number;
+	    load_1: number;
+	    load_5: number;
+	    load_15: number;
+	    temp: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CPUStat(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.usage = source["usage"];
+	        this.model = source["model"];
+	        this.frequency = source["frequency"];
+	        this.load_1 = source["load_1"];
+	        this.load_5 = source["load_5"];
+	        this.load_15 = source["load_15"];
+	        this.temp = source["temp"];
 	    }
 	}
 	export class CalEvent {
@@ -212,6 +201,26 @@ export namespace main {
 		    }
 		    return a;
 		}
+	}
+	export class DiskStat {
+	    mountpoint: string;
+	    total: number;
+	    used: number;
+	    free: number;
+	    percent: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new DiskStat(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.mountpoint = source["mountpoint"];
+	        this.total = source["total"];
+	        this.used = source["used"];
+	        this.free = source["free"];
+	        this.percent = source["percent"];
+	    }
 	}
 	export class DudleyBinCollection {
 	    // Go type: time
@@ -377,6 +386,46 @@ export namespace main {
 	    }
 	}
 	
+	export class MemStat {
+	    total: number;
+	    used: number;
+	    available: number;
+	    free: number;
+	    percent: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new MemStat(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.total = source["total"];
+	        this.used = source["used"];
+	        this.available = source["available"];
+	        this.free = source["free"];
+	        this.percent = source["percent"];
+	    }
+	}
+	export class NetStat {
+	    download: number;
+	    upload: number;
+	    max_download: number;
+	    max_upload: number;
+	    ip: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new NetStat(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.download = source["download"];
+	        this.upload = source["upload"];
+	        this.max_download = source["max_download"];
+	        this.max_upload = source["max_upload"];
+	        this.ip = source["ip"];
+	    }
+	}
 	
 	
 	export class SportsEvent {
@@ -406,14 +455,11 @@ export namespace main {
 	    }
 	}
 	export class SysStats {
-	    cpu_usage: number[];
-	    mem_total: number;
-	    mem_used: number;
-	    mem_percent: number;
-	    disk_root?: disk.UsageStat;
-	    disk_swap?: mem.SwapMemoryStat;
-	    net_download: number;
-	    net_upload: number;
+	    cpu: CPUStat;
+	    mem: MemStat;
+	    disks: DiskStat[];
+	    disk_swap: DiskStat;
+	    network: NetStat;
 	    uptime: number;
 	
 	    static createFrom(source: any = {}) {
@@ -422,14 +468,11 @@ export namespace main {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.cpu_usage = source["cpu_usage"];
-	        this.mem_total = source["mem_total"];
-	        this.mem_used = source["mem_used"];
-	        this.mem_percent = source["mem_percent"];
-	        this.disk_root = this.convertValues(source["disk_root"], disk.UsageStat);
-	        this.disk_swap = this.convertValues(source["disk_swap"], mem.SwapMemoryStat);
-	        this.net_download = source["net_download"];
-	        this.net_upload = source["net_upload"];
+	        this.cpu = this.convertValues(source["cpu"], CPUStat);
+	        this.mem = this.convertValues(source["mem"], MemStat);
+	        this.disks = this.convertValues(source["disks"], DiskStat);
+	        this.disk_swap = this.convertValues(source["disk_swap"], DiskStat);
+	        this.network = this.convertValues(source["network"], NetStat);
 	        this.uptime = source["uptime"];
 	    }
 	
@@ -481,41 +524,6 @@ export namespace main {
 		    }
 		    return a;
 		}
-	}
-
-}
-
-export namespace mem {
-	
-	export class SwapMemoryStat {
-	    total: number;
-	    used: number;
-	    free: number;
-	    usedPercent: number;
-	    sin: number;
-	    sout: number;
-	    pgIn: number;
-	    pgOut: number;
-	    pgFault: number;
-	    pgMajFault: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new SwapMemoryStat(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.total = source["total"];
-	        this.used = source["used"];
-	        this.free = source["free"];
-	        this.usedPercent = source["usedPercent"];
-	        this.sin = source["sin"];
-	        this.sout = source["sout"];
-	        this.pgIn = source["pgIn"];
-	        this.pgOut = source["pgOut"];
-	        this.pgFault = source["pgFault"];
-	        this.pgMajFault = source["pgMajFault"];
-	    }
 	}
 
 }

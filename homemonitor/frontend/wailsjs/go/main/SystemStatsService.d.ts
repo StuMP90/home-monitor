@@ -3,6 +3,8 @@
 import {main} from '../models';
 import {context} from '../models';
 
-export function GetStats():Promise<main.SysStats>;
+export function GetNetworkInterfaces():Promise<Array<string>>;
+
+export function GetStats(arg1:string):Promise<main.SysStats>;
 
 export function Startup(arg1:context.Context):Promise<void>;

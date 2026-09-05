@@ -1,19 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import { main } from '../../../wailsjs/go/models';
 import { GetStats } from '../../../wailsjs/go/main/SystemStatsService';
-import { Activity, Cpu, HardDrive, Network } from 'lucide-react';
+import './SystemStatsBlock.css';
 
 interface SystemStatsBlockProps {
     config: main.BlockConfig;
 }
 
 const formatBytes = (bytes: number, decimals = 2) => {
-    if (bytes === 0) return '0 Bytes';
+    if (bytes === 0) return '0 B';
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+};
+
+const formatSpeed = (bytes: number) => {
+    return formatBytes(bytes) + '/s';
+};
+
+const formatUptime = (seconds: number) => {
+    const d = Math.floor(seconds / (3600 * 24));
+    const h = Math.floor((seconds % (3600 * 24)) / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    if (d > 0) return `${d}d ${h}h ${m}m`;
+    return `${h}h ${m}m`;
 };
 
 const SystemStatsBlock: React.FC<SystemStatsBlockProps> = ({ config }) => {
@@ -22,7 +34,9 @@ const SystemStatsBlock: React.FC<SystemStatsBlockProps> = ({ config }) => {
     useEffect(() => {
         const fetchStats = async () => {
             try {
-                const data = await GetStats();
+                // Pass the selected network interface or empty string
+                const iface = config.settings?.network_interface || "";
+                const data = await GetStats(iface);
                 setStats(data as main.SysStats);
             } catch (err) {
                 console.error("Failed to fetch system stats:", err);
@@ -30,52 +44,100 @@ const SystemStatsBlock: React.FC<SystemStatsBlockProps> = ({ config }) => {
         };
 
         fetchStats();
-        // Default refresh 5 seconds if not set
-        const interval = setInterval(fetchStats, (config.refresh_interval || 5) * 1000);
+        const interval = setInterval(fetchStats, (config.refresh_interval || 2) * 1000);
         return () => clearInterval(interval);
-    }, [config.refresh_interval]);
+    }, [config.refresh_interval, config.settings?.network_interface]);
 
     if (!stats) {
-        return <div className="grid-item-content system-stats-block loading">Loading stats...</div>;
+        return <div className="grid-item-content sysstats-block loading">Loading stats...</div>;
     }
 
-    const cpuPercent = stats.cpu_usage && stats.cpu_usage.length > 0 ? stats.cpu_usage[0] : 0;
-    const memTotal = stats.mem_total || 1;
-    const diskPercent = stats.disk_root ? stats.disk_root.usedPercent : 0;
+    const cpu = stats.cpu;
+    const mem = stats.mem;
+    const network = stats.network;
 
     return (
-        <div className="grid-item-content system-stats-block">
-            <h3>System Stats</h3>
-            <div className="stats-grid">
-                <div className="stat-item">
-                    <Cpu size={24} className={cpuPercent > 80 ? "text-danger" : "text-accent"} />
-                    <div className="stat-info">
-                        <span className="stat-label">CPU</span>
-                        <span className="stat-value">{cpuPercent.toFixed(1)}%</span>
-                    </div>
+        <div className="grid-item-content sysstats-block">
+            <div className="sysstats-header">
+                <h3>Local Server</h3>
+                <span className="sysstats-uptime">Uptime: {formatUptime(stats.uptime)}</span>
+            </div>
+            
+            <div className="sysstats-columns">
+                {/* CPU Column */}
+                <div className="sysstats-col">
+                    <h4 className="col-header cpu-header">CPU</h4>
+                    
+                    <div className="stat-row title-row">Load Avg (1/5/15):</div>
+                    <div className="stat-row value-row">{cpu.load_1?.toFixed(2)} / {cpu.load_5?.toFixed(2)} / {cpu.load_15?.toFixed(2)}</div>
+                    
+                    <div className="stat-row title-row mt-2">Frequency:</div>
+                    <div className="stat-row value-row">{cpu.frequency?.toFixed(0)} MHz</div>
+
+                    {cpu.temp > 0 && (
+                        <>
+                            <div className="stat-row title-row mt-2">Temperature:</div>
+                            <div className="stat-row value-row">{cpu.temp?.toFixed(1)} °C</div>
+                        </>
+                    )}
+                    
+                    {cpu.usage?.length > 0 && (
+                        <>
+                            <div className="stat-row title-row mt-2">Usage:</div>
+                            <div className="stat-row value-row">{cpu.usage[0]?.toFixed(1)}%</div>
+                        </>
+                    )}
                 </div>
-                <div className="stat-item">
-                    <Activity size={24} className={stats.mem_percent > 80 ? "text-warning" : "text-success"} />
-                    <div className="stat-info">
-                        <span className="stat-label">Memory</span>
-                        <span className="stat-value">{formatBytes(stats.mem_used)}</span>
-                    </div>
+
+                {/* Memory Column */}
+                <div className="sysstats-col">
+                    <h4 className="col-header mem-header">Memory</h4>
+                    
+                    <div className="stat-row title-row">Total: <span className="value-row">{formatBytes(mem.total)}</span></div>
+                    <div className="stat-row title-row">Used: <span className="value-row">{formatBytes(mem.used)}</span></div>
+                    <div className="stat-row title-row">Avail: <span className="value-row">{formatBytes(mem.available)}</span></div>
+                    <div className="stat-row title-row">Free: <span className="value-row">{formatBytes(mem.free)}</span></div>
+                    <div className="stat-row title-row mt-2">Used %: <span className="value-row">{mem.percent?.toFixed(1)}%</span></div>
+                    <div className="stat-row title-row mt-1">Avail %: <span className="value-row">{mem.total ? ((mem.available / mem.total) * 100).toFixed(1) : 0}%</span></div>
                 </div>
-                <div className="stat-item">
-                    <HardDrive size={24} className={diskPercent > 80 ? "text-danger" : "text-warning"} />
-                    <div className="stat-info">
-                        <span className="stat-label">Disk</span>
-                        <span className="stat-value">{diskPercent.toFixed(1)}%</span>
-                    </div>
+
+                {/* Disk Column */}
+                <div className="sysstats-col disk-col">
+                    <h4 className="col-header disk-header">Disk</h4>
+                    
+                    {stats.disks?.map((disk, idx) => (
+                        <div key={idx} className="disk-item">
+                            <div className="stat-row title-row">{disk.mountpoint}: <span className="value-row">{formatBytes(disk.used)} / {formatBytes(disk.total)}</span></div>
+                            <div className="stat-row title-row" style={{ paddingLeft: '8px' }}>Free: <span className="value-row">{formatBytes(disk.free)}</span> ({disk.percent?.toFixed(1)}% Used)</div>
+                        </div>
+                    ))}
+
+                    {stats.disk_swap && stats.disk_swap.total > 0 && (
+                        <div className="disk-item mt-2">
+                            <div className="stat-row title-row">Swap: <span className="value-row">{formatBytes(stats.disk_swap.used)} / {formatBytes(stats.disk_swap.total)}</span></div>
+                            <div className="stat-row title-row" style={{ paddingLeft: '8px' }}>Free: <span className="value-row">{formatBytes(stats.disk_swap.free)}</span> ({stats.disk_swap.percent?.toFixed(1)}% Used)</div>
+                        </div>
+                    )}
                 </div>
-                <div className="stat-item">
-                    <Network size={24} className="text-info" />
-                    <div className="stat-info">
-                        <span className="stat-label">Net DL/UL</span>
-                        <span className="stat-value" style={{ fontSize: '0.8rem' }}>
-                            {formatBytes(stats.net_download)}/s
-                        </span>
-                    </div>
+
+                {/* Network Column */}
+                <div className="sysstats-col">
+                    <h4 className="col-header net-header">Network</h4>
+                    
+                    <div className="stat-row title-row">Download:</div>
+                    <div className="stat-row value-row">{formatSpeed(network.download)}</div>
+                    
+                    <div className="stat-row title-row mt-1">Upload:</div>
+                    <div className="stat-row value-row">{formatSpeed(network.upload)}</div>
+
+                    <div className="stat-row title-row mt-2">Max DL:</div>
+                    <div className="stat-row value-row">{formatSpeed(network.max_download)}</div>
+                    
+                    <div className="stat-row title-row mt-1">Max UL:</div>
+                    <div className="stat-row value-row">{formatSpeed(network.max_upload)}</div>
+
+                    <div className="stat-row title-row mt-2">IP:</div>
+                    <div className="stat-row value-row">{network.ip || "Unknown"}</div>
                 </div>
             </div>
         </div>

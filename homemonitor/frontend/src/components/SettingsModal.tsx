@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { main } from '../../wailsjs/go/models';
 import { GetStates } from '../../wailsjs/go/main/HomeAssistant';
+import { GetNetworkInterfaces } from '../../wailsjs/go/main/SystemStatsService';
 import { X } from 'lucide-react';
 import './SettingsModal.css';
 
@@ -27,12 +28,17 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
     const [settings, setSettings] = useState<any>(initialBlock ? initialBlock.settings : {});
     const [refreshInterval, setRefreshInterval] = useState(initialBlock ? initialBlock.refresh_interval : 60);
     const [haEntities, setHaEntities] = useState<main.HAState[]>([]);
+    const [networkInterfaces, setNetworkInterfaces] = useState<string[]>([]);
     
     useEffect(() => {
         if (selectedType === 'ha_entity') {
             GetStates()
                 .then(states => setHaEntities(states || []))
                 .catch(err => console.error("Error fetching HA entities:", err));
+        } else if (selectedType === 'system_stats') {
+            GetNetworkInterfaces()
+                .then(interfaces => setNetworkInterfaces(interfaces || []))
+                .catch(err => console.error("Error fetching network interfaces:", err));
         }
     }, [selectedType]);
 
@@ -169,6 +175,24 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
                                     onChange={e => setSettings({...settings, lon: e.target.value})}
                                     placeholder="e.g. 0.1276"
                                 />
+                            </div>
+                        </>
+                    )}
+
+                    {selectedBlockInfo?.type === 'system_stats' && (
+                        <>
+                            <div className="form-group">
+                                <label>Network Interface</label>
+                                <select 
+                                    className="form-control"
+                                    value={settings.network_interface || ''}
+                                    onChange={e => setSettings({...settings, network_interface: e.target.value})}
+                                >
+                                    <option value="">Default Route (Auto-detect)</option>
+                                    {networkInterfaces.map(iface => (
+                                        <option key={iface} value={iface}>{iface}</option>
+                                    ))}
+                                </select>
                             </div>
                         </>
                     )}

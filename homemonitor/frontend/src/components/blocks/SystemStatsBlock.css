@@ -1,0 +1,75 @@
+.sysstats-block {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    height: 100%;
+    color: #e0e0e0;
+}
+
+.sysstats-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.sysstats-header h3 {
+    margin: 0;
+    color: #80c0ff;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.sysstats-uptime {
+    font-size: 0.85rem;
+    color: #d0d0d0;
+}
+
+.sysstats-columns {
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    height: 100%;
+}
+
+.sysstats-col {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Flex ratios for the columns as requested by the original go UI: 0.2, 0.2, 0.35, 0.25 */
+.sysstats-columns > div:nth-child(1) { flex: 2; }
+.sysstats-columns > div:nth-child(2) { flex: 2; }
+.sysstats-columns > div:nth-child(3) { flex: 3.5; }
+.sysstats-columns > div:nth-child(4) { flex: 2.5; }
+
+.col-header {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.cpu-header { color: #ffd700; } /* Gold */
+.mem-header { color: #00ff00; } /* Green */
+.disk-header { color: #ff80c0; } /* Pink */
+.net-header { color: #00ffff; } /* Cyan */
+
+.stat-row {
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+.title-row {
+    color: #c0c0c0;
+}
+
+.value-row {
+    color: #ffffff;
+}
+
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+
+.disk-item {
+    margin-bottom: 8px;
+}

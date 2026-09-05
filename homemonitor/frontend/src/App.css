@@ -300,6 +300,11 @@
 /* Small HA Block Styles */
 .small-block {
     justify-content: center;
+    transition: background-color 0.3s ease;
+}
+
+.small-block.active {
+    background-color: rgba(234, 179, 8, 0.1);
 }
 
 .ha-header-small {
