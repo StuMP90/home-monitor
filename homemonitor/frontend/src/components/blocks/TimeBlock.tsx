@@ -10,11 +10,27 @@ const TimeBlock: React.FC<TimeBlockProps> = ({ config }) => {
     const [currentTime, setCurrentTime] = useState(new Date());
 
     useEffect(() => {
-        // Update every second to keep the clock ticking
-        const timer = setInterval(() => {
-            setCurrentTime(new Date());
-        }, 1000);
-        return () => clearInterval(timer);
+        let timeoutId: ReturnType<typeof setTimeout>;
+        let intervalId: ReturnType<typeof setInterval>;
+
+        const syncClock = () => {
+            const now = new Date();
+            const msUntilNextSecond = 1000 - now.getMilliseconds();
+            
+            timeoutId = setTimeout(() => {
+                setCurrentTime(new Date());
+                intervalId = setInterval(() => {
+                    setCurrentTime(new Date());
+                }, 1000);
+            }, msUntilNextSecond);
+        };
+
+        syncClock();
+
+        return () => {
+            clearTimeout(timeoutId);
+            clearInterval(intervalId);
+        };
     }, []);
 
     const locationName = config.settings?.location_name || 'Local Time';

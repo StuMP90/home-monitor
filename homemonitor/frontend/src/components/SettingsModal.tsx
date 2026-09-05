@@ -107,18 +107,23 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
                             <div className="form-group">
                                 <label>Entity</label>
                                 {haEntities.length > 0 ? (
-                                    <select 
-                                        className="form-control"
-                                        value={settings.entity_id || ''}
-                                        onChange={e => setSettings({...settings, entity_id: e.target.value})}
-                                    >
-                                        <option value="">Select an entity...</option>
-                                        {haEntities.map(entity => (
-                                            <option key={entity.entity_id} value={entity.entity_id}>
-                                                {entity.attributes?.friendly_name || entity.entity_id} ({entity.entity_id})
-                                            </option>
-                                        ))}
-                                    </select>
+                                    <>
+                                        <input 
+                                            type="text" 
+                                            list="ha-entities-list"
+                                            className="form-control"
+                                            value={settings.entity_id || ''}
+                                            onChange={e => setSettings({...settings, entity_id: e.target.value})}
+                                            placeholder="Search or select an entity..."
+                                        />
+                                        <datalist id="ha-entities-list">
+                                            {haEntities.map(entity => (
+                                                <option key={entity.entity_id} value={entity.entity_id}>
+                                                    {entity.attributes?.friendly_name || entity.entity_id}
+                                                </option>
+                                            ))}
+                                        </datalist>
+                                    </>
                                 ) : (
                                     <input 
                                         type="text" 
@@ -236,16 +241,18 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
                         </>
                     )}
 
-                    <div className="form-group">
-                        <label>Refresh Interval (seconds)</label>
-                        <input 
-                            type="number" 
-                            className="form-control"
-                            value={refreshInterval} 
-                            onChange={e => setRefreshInterval(parseInt(e.target.value) || 60)}
-                            min="1"
-                        />
-                    </div>
+                    {selectedBlockInfo?.type !== 'time' && (
+                        <div className="form-group">
+                            <label>Refresh Interval (seconds)</label>
+                            <input 
+                                type="number" 
+                                className="form-control"
+                                value={refreshInterval} 
+                                onChange={e => setRefreshInterval(parseInt(e.target.value) || 60)}
+                                min="1"
+                            />
+                        </div>
+                    )}
                     
                 </div>
                 
