@@ -15,6 +15,7 @@ const blockTypes = [
     { type: 'weather', label: 'Weather', requiresSettings: false },
     { type: 'system_stats', label: 'System Stats', requiresSettings: false },
     { type: 'ha_entity', label: 'Home Assistant Entity', requiresSettings: true },
+    { type: 'time', label: 'Time', requiresSettings: true },
     { type: 'calendar', label: 'Calendar', requiresSettings: false },
     { type: 'f1', label: 'F1 Schedule', requiresSettings: false },
     { type: 'bin', label: 'Bin Collection', requiresSettings: false },
@@ -192,6 +193,44 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
                                     {networkInterfaces.map(iface => (
                                         <option key={iface} value={iface}>{iface}</option>
                                     ))}
+                                </select>
+                            </div>
+                        </>
+                    )}
+
+                    {selectedBlockInfo?.type === 'time' && (
+                        <>
+                            <div className="form-group">
+                                <label>Location Name</label>
+                                <input 
+                                    type="text" 
+                                    className="form-control"
+                                    value={settings.location_name || ''} 
+                                    onChange={e => setSettings({...settings, location_name: e.target.value})}
+                                    placeholder="e.g. Tokyo Office"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Timezone</label>
+                                <select 
+                                    className="form-control"
+                                    value={settings.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone}
+                                    onChange={e => setSettings({...settings, timezone: e.target.value})}
+                                >
+                                    {Intl.supportedValuesOf('timeZone').map(tz => (
+                                        <option key={tz} value={tz}>{tz}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="form-group">
+                                <label>Time Format</label>
+                                <select 
+                                    className="form-control"
+                                    value={settings.format || '24'}
+                                    onChange={e => setSettings({...settings, format: e.target.value})}
+                                >
+                                    <option value="12">12-Hour (AM/PM)</option>
+                                    <option value="24">24-Hour</option>
                                 </select>
                             </div>
                         </>

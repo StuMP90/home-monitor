@@ -1,0 +1,68 @@
+.time-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 10px;
+    height: 100%;
+}
+
+.time-location {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 10px 0;
+    color: #80c0ff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.time-display-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.time-display {
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #ffffff;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+}
+
+.time-meta-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.time-tz-badge {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #a0a0a0;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.time-dst-indicator {
+    font-size: 0.9rem;
+    color: #ffd700;
+    font-weight: 600;
+    background: rgba(255, 215, 0, 0.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.time-date {
+    font-size: 1rem;
+    color: #d0d0d0;
+    font-weight: 500;
+}

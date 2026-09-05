@@ -9,6 +9,7 @@ import DudleyBinBlock from './blocks/DudleyBinBlock';
 import EcoFlowBlock from './blocks/EcoFlowBlock';
 import HildebrandBlock from './blocks/HildebrandBlock';
 import Hildebrand12DBlock from './blocks/Hildebrand12DBlock';
+import TimeBlock from './blocks/TimeBlock';
 
 interface BlockRendererProps {
     config: main.BlockConfig;
@@ -34,6 +35,8 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({ config }) => {
             return <HildebrandBlock config={config} />;
         case 'hildebrand12d':
             return <Hildebrand12DBlock config={config} />;
+        case 'time':
+            return <TimeBlock config={config} />;
         default:
             return (
                 <div className="grid-item-content">
