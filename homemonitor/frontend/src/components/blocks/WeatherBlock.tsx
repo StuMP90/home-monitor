@@ -58,10 +58,24 @@ const WeatherBlock: React.FC<WeatherBlockProps> = ({ config }) => {
     const windSpeed = current.wind_speed;
     const symbolCode = summary?.symbol_code || '';
 
-    // Convert symbol_code string to a readable title (e.g. partlycloudy_day -> Partly Cloudy)
+    // Convert symbol_code string to a readable title (e.g. heavyrainshowers_day -> Heavy Rain Showers)
     const symbolLabel = symbolCode.split('_')[0]
-        .replace(/([A-Z])/g, ' $1')
-        .replace(/^./, (str: string) => str.toUpperCase());
+        .replace(/heavy/g, 'heavy ')
+        .replace(/light/g, 'light ')
+        .replace(/rain/g, 'rain ')
+        .replace(/snow/g, 'snow ')
+        .replace(/sleet/g, 'sleet ')
+        .replace(/showers/g, 'showers ')
+        .replace(/thunder/g, 'thunder ')
+        .replace(/and/g, ' and ')
+        .replace(/partly/g, 'partly ')
+        .replace(/clear/g, 'clear ')
+        .replace(/sky/g, 'sky ')
+        .replace(/\s+/g, ' ') // remove any double spaces
+        .trim()
+        .split(' ')
+        .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
 
     return (
         <div className="grid-item-content weather-block">
