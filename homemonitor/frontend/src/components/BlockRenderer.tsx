@@ -11,6 +11,7 @@ import HildebrandBlock from './blocks/HildebrandBlock';
 import Hildebrand12DBlock from './blocks/Hildebrand12DBlock';
 import TimeBlock from './blocks/TimeBlock';
 import InternetBlock from './blocks/InternetBlock';
+import CpuWoprBlock from './blocks/CpuWoprBlock';
 
 interface BlockRendererProps {
     config: main.BlockConfig;
@@ -40,6 +41,8 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({ config }) => {
             return <TimeBlock config={config} />;
         case 'internet':
             return <InternetBlock config={config} />;
+        case 'cpu_wopr':
+            return <CpuWoprBlock config={config} />;
         default:
             return (
                 <div className="grid-item-content">

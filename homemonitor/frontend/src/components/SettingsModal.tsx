@@ -15,6 +15,7 @@ const blockTypes = [
     { type: 'weather', label: 'Weather', requiresSettings: false },
     { type: 'system_stats', label: 'System Stats', requiresSettings: false },
     { type: 'internet', label: 'Internet Speeds', requiresSettings: true },
+    { type: 'cpu_wopr', label: 'CPU Usage (WOPR)', requiresSettings: false },
     { type: 'ha_entity', label: 'Home Assistant Entity', requiresSettings: true },
     { type: 'time', label: 'Time', requiresSettings: true },
     { type: 'calendar', label: 'Calendar', requiresSettings: false },
@@ -57,7 +58,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
                 w = settings.display_type?.startsWith('small_') ? 2 : 3;
                 h = settings.display_type?.startsWith('small_') ? 1 : 2;
             }
+            else if (selectedType === 'weather' || selectedType === 'system_stats') { w = 2; h = 2; }
             else if (selectedType === 'internet') { w = 1; h = 2; }
+            else if (selectedType === 'cpu_wopr') { w = 4; h = 1; }
             else if (selectedType === 'calendar') { w = 2; h = 2; }
             
             block.grid_w = w;

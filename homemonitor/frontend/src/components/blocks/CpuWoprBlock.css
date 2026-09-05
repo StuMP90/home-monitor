@@ -1,0 +1,54 @@
+.cpu-wopr-block {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    height: 100%;
+    background-color: #1a1a1a; /* Dark background to make lights pop */
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.cpu-wopr-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #4ade80; /* Light green title */
+}
+
+.cpu-wopr-cores {
+    display: flex;
+    flex-direction: row;
+    gap: 4px; /* Gap between cores (columns) */
+    flex-grow: 1;
+    justify-content: space-between;
+}
+
+/* If there's no title, let the cores occupy the entire space seamlessly */
+.cpu-wopr-cores.no-title {
+    padding-top: 0;
+}
+
+.cpu-wopr-core-col {
+    display: flex;
+    flex-direction: column-reverse; /* Lights fill from bottom to top */
+    gap: 4px; /* Gap between boxes */
+    flex-grow: 1; /* Stretch to fill available space */
+    min-width: 5px; /* Ensure columns don't completely collapse */
+}
+
+.wopr-box {
+    flex: 1; /* Equal width for all boxes */
+    border-radius: 2px;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.wopr-box.on {
+    background-color: #39ff14; /* Neon WOPR green */
+    box-shadow: 0 0 5px rgba(57, 255, 20, 0.4);
+}
+
+.wopr-box.off {
+    background-color: #104010; /* Very dark green/black for off state */
+}
