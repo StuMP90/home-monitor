@@ -209,6 +209,16 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
                                     ))}
                                 </select>
                             </div>
+                            <div className="form-group">
+                                <label>Expected WAN IP (Warning if different)</label>
+                                <input 
+                                    type="text" 
+                                    className="form-control"
+                                    value={settings.expected_wan_ip || ''}
+                                    onChange={e => setSettings({...settings, expected_wan_ip: e.target.value})}
+                                    placeholder="Leave blank to disable warning"
+                                />
+                            </div>
                         </>
                     )}
 

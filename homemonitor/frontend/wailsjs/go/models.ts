@@ -460,6 +460,7 @@ export namespace main {
 	    disks: DiskStat[];
 	    disk_swap: DiskStat;
 	    network: NetStat;
+	    wan_ip: string;
 	    uptime: number;
 	
 	    static createFrom(source: any = {}) {
@@ -473,6 +474,7 @@ export namespace main {
 	        this.disks = this.convertValues(source["disks"], DiskStat);
 	        this.disk_swap = this.convertValues(source["disk_swap"], DiskStat);
 	        this.network = this.convertValues(source["network"], NetStat);
+	        this.wan_ip = source["wan_ip"];
 	        this.uptime = source["uptime"];
 	    }
 	

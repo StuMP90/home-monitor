@@ -12,6 +12,8 @@ import (
 	"github.com/shirou/gopsutil/v3/load"
 	"github.com/shirou/gopsutil/v3/mem"
 	"github.com/shirou/gopsutil/v3/net"
+	"io"
+	"net/http"
 )
 
 type CPUStat struct {
@@ -54,6 +56,7 @@ type SysStats struct {
 	Disks    []DiskStat `json:"disks"`
 	DiskSwap DiskStat   `json:"disk_swap"`
 	Network  NetStat    `json:"network"`
+	WanIP    string     `json:"wan_ip"`
 	Uptime   uint64     `json:"uptime"`
 }
 
@@ -68,6 +71,8 @@ type SystemStatsService struct {
 	lastCalcTime   time.Time
 	cachedStats    SysStats
 	cachedNetStats map[string]NetStat
+	cachedWanIP    string
+	lastWanIPTime  time.Time
 }
 
 func NewSystemStatsService() *SystemStatsService {
@@ -101,6 +106,21 @@ func (s *SystemStatsService) GetNetworkInterfaces() []string {
 func (s *SystemStatsService) GetStats(networkInterface string) SysStats {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+
+	// Update WAN IP in the background if it's been more than 1 hour or is empty
+	if s.cachedWanIP == "" || time.Since(s.lastWanIPTime) > 1*time.Hour {
+		s.lastWanIPTime = time.Now() // prevent multiple immediate triggers
+		go func() {
+			resp, err := http.Get("https://api.ipify.org")
+			if err == nil {
+				defer resp.Body.Close()
+				body, _ := io.ReadAll(resp.Body)
+				s.mu.Lock()
+				s.cachedWanIP = string(body)
+				s.mu.Unlock()
+			}
+		}()
+	}
 
 	// If less than 1 second has passed, return the cached stats
 	if time.Since(s.lastCalcTime) < 1*time.Second {
@@ -243,6 +263,9 @@ func (s *SystemStatsService) GetStats(networkInterface string) SysStats {
 		stats.Uptime = hostStat.Uptime
 	}
 	
+	// Set WanIP before caching
+	stats.WanIP = s.cachedWanIP
+
 	// Cache the overall stats
 	s.cachedStats = stats
 	s.lastCalcTime = now

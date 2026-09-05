@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // App struct
@@ -30,5 +32,18 @@ func (a *App) GetConfig() Config {
 
 // SaveConfig saves the updated configuration from the frontend
 func (a *App) SaveConfig(config Config) error {
-	return a.ConfigManager.SetConfig(config)
+	oldConfig := a.ConfigManager.GetConfig()
+	
+	err := a.ConfigManager.SetConfig(config)
+	if err != nil {
+		return err
+	}
+
+	if oldConfig.WindowWidth != config.WindowWidth || oldConfig.WindowHeight != config.WindowHeight {
+		if config.WindowWidth > 0 && config.WindowHeight > 0 {
+			runtime.WindowSetSize(a.ctx, config.WindowWidth, config.WindowHeight)
+		}
+	}
+	
+	return nil
 }

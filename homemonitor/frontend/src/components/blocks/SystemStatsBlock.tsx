@@ -137,6 +137,18 @@ const SystemStatsBlock: React.FC<SystemStatsBlockProps> = ({ config }) => {
 
                     <div className="stat-row title-row mt-2">IP:</div>
                     <div className="stat-row value-row">{network.ip || "Unknown"}</div>
+
+                    {stats.wan_ip && (
+                        <>
+                            <div className="stat-row title-row mt-2">WAN IP:</div>
+                            <div className="stat-row value-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                                {stats.wan_ip}
+                                {config.settings?.expected_wan_ip && config.settings.expected_wan_ip !== stats.wan_ip && (
+                                    <span title={`Expected: ${config.settings.expected_wan_ip}`} style={{ color: '#ff4444', fontSize: '1.2em', cursor: 'help' }}>⚠️</span>
+                                )}
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </div>
