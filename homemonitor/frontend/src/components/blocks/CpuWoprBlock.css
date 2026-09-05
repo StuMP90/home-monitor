@@ -1,11 +1,12 @@
-.cpu-wopr-block {
+.grid-item-content.cpu-wopr-block {
     display: flex;
     flex-direction: column;
-    padding: 12px;
+    padding: 12px !important;
     height: 100%;
     background-color: #1a1a1a; /* Dark background to make lights pop */
     border-radius: 8px;
     overflow: hidden;
+    box-sizing: border-box;
 }
 
 .cpu-wopr-title {
@@ -20,9 +21,10 @@
 .cpu-wopr-cores {
     display: flex;
     flex-direction: row;
-    gap: 4px; /* Gap between cores (columns) */
-    flex-grow: 1;
+    gap: 2px; /* Gap between cores (columns) - reduced to fit better */
+    flex: 1 1 0%;
     justify-content: space-between;
+    min-height: 0; /* Prevent vertical overflow */
 }
 
 /* If there's no title, let the cores occupy the entire space seamlessly */
@@ -33,15 +35,17 @@
 .cpu-wopr-core-col {
     display: flex;
     flex-direction: column-reverse; /* Lights fill from bottom to top */
-    gap: 4px; /* Gap between boxes */
-    flex-grow: 1; /* Stretch to fill available space */
+    gap: 2px; /* Gap between boxes */
+    flex: 1 1 0%; /* Stretch to fill available space */
     min-width: 5px; /* Ensure columns don't completely collapse */
+    min-height: 0; /* Prevent vertical overflow */
 }
 
 .wopr-box {
-    flex: 1; /* Equal width for all boxes */
+    flex: 1 1 0%; /* Equal height for all boxes */
     border-radius: 2px;
     transition: background-color 0.2s ease-in-out;
+    min-height: 0; /* Prevent box from forcing expansion */
 }
 
 .wopr-box.on {
