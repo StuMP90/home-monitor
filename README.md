@@ -48,6 +48,8 @@ cd homemonitor
 wails dev
 ```
 
+*(Note: On modern Linux distributions like Ubuntu 24.04, you may need to append `-tags webkit2_41` to your build commands depending on your installed `libwebkit2gtk` version, e.g., `wails dev -tags webkit2_41`)*
+
 ### Building for Production
 To compile a standalone native executable:
 
@@ -56,4 +58,23 @@ cd homemonitor
 wails build
 ```
 
+*(Note: If you used the webkit2_41 tag for dev on Linux, you must also use it for production: `wails build -tags webkit2_41`)*
+
 The resulting binary will be placed in `homemonitor/build/bin/`.
+
+### Linux Desktop Entry
+If you want to run the application easily from your application menu or desktop on Linux, you can create a `.desktop` entry file (for example, at `~/.local/share/applications/homemonitor.desktop`) with the following contents:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=Home Monitor
+Comment=Home monitoring application
+Exec=bash -c 'pkill homemonitor 2>/dev/null; sleep 1; /var/www/smgithub/home-monitor/homemonitor/build/bin/homemonitor'
+Path=/var/www/smgithub/home-monitor/homemonitor/build/bin
+Terminal=false
+Icon=/var/www/smgithub/home-monitor/homemonitor/build/appicon.png
+Categories=Utility;
+StartupNotify=false
+```
+*(Adjust the paths if your repository is located in a different directory)*
