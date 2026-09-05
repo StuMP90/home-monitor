@@ -37,9 +37,11 @@ const F1Block: React.FC<F1BlockProps> = ({ config }) => {
 
     const nextEvent = events[0];
     
-    // Parse the date to a readable format
-    const dateObj = new Date(`${nextEvent.dateEvent}T${nextEvent.strTime}`);
-    
+    // Parse the date to a readable format. SportsDB returns UTC time, so we append 'Z' 
+    // to ensure JS converts it to the user's local timezone.
+    const timeStr = nextEvent.strTime || "00:00:00";
+    const isoString = `${nextEvent.dateEvent}T${timeStr}${timeStr.includes('Z') || timeStr.includes('+') ? '' : 'Z'}`;
+    const dateObj = new Date(isoString);
     const isToday = new Date().toDateString() === dateObj.toDateString();
 
     return (
