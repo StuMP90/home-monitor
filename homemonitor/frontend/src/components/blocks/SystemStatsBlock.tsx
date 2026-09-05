@@ -16,8 +16,14 @@ const formatBytes = (bytes: number, decimals = 2) => {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 };
 
-const formatSpeed = (bytes: number) => {
-    return formatBytes(bytes) + '/s';
+const formatBitsSpeed = (bytesPerSec: number, decimals = 2) => {
+    if (bytesPerSec === 0) return '0 bps';
+    const bits = bytesPerSec * 8;
+    const k = 1000;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['bps', 'Kbps', 'Mbps', 'Gbps', 'Tbps'];
+    const i = Math.floor(Math.log(bits) / Math.log(k));
+    return parseFloat((bits / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 };
 
 const formatUptime = (seconds: number) => {
@@ -125,16 +131,16 @@ const SystemStatsBlock: React.FC<SystemStatsBlockProps> = ({ config }) => {
                     <h4 className="col-header net-header">Network</h4>
                     
                     <div className="stat-row title-row">Download:</div>
-                    <div className="stat-row value-row">{formatSpeed(network.download)}</div>
+                    <div className="stat-row value-row">{formatBitsSpeed(network.download)}</div>
                     
                     <div className="stat-row title-row mt-1">Upload:</div>
-                    <div className="stat-row value-row">{formatSpeed(network.upload)}</div>
+                    <div className="stat-row value-row">{formatBitsSpeed(network.upload)}</div>
 
                     <div className="stat-row title-row mt-2">Max DL:</div>
-                    <div className="stat-row value-row">{formatSpeed(network.max_download)}</div>
+                    <div className="stat-row value-row">{formatBitsSpeed(network.max_download)}</div>
                     
                     <div className="stat-row title-row mt-1">Max UL:</div>
-                    <div className="stat-row value-row">{formatSpeed(network.max_upload)}</div>
+                    <div className="stat-row value-row">{formatBitsSpeed(network.max_upload)}</div>
 
                     <div className="stat-row title-row mt-2">IP:</div>
                     <div className="stat-row value-row">{network.ip || "Unknown"}</div>

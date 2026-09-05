@@ -10,6 +10,7 @@ import EcoFlowBlock from './blocks/EcoFlowBlock';
 import HildebrandBlock from './blocks/HildebrandBlock';
 import Hildebrand12DBlock from './blocks/Hildebrand12DBlock';
 import TimeBlock from './blocks/TimeBlock';
+import InternetBlock from './blocks/InternetBlock';
 
 interface BlockRendererProps {
     config: main.BlockConfig;
@@ -37,6 +38,8 @@ const BlockRenderer: React.FC<BlockRendererProps> = ({ config }) => {
             return <Hildebrand12DBlock config={config} />;
         case 'time':
             return <TimeBlock config={config} />;
+        case 'internet':
+            return <InternetBlock config={config} />;
         default:
             return (
                 <div className="grid-item-content">

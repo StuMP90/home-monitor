@@ -14,6 +14,7 @@ interface SettingsModalProps {
 const blockTypes = [
     { type: 'weather', label: 'Weather', requiresSettings: false },
     { type: 'system_stats', label: 'System Stats', requiresSettings: false },
+    { type: 'internet', label: 'Internet Speeds', requiresSettings: true },
     { type: 'ha_entity', label: 'Home Assistant Entity', requiresSettings: true },
     { type: 'time', label: 'Time', requiresSettings: true },
     { type: 'calendar', label: 'Calendar', requiresSettings: false },
@@ -49,13 +50,18 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
         const block = initialBlock || new main.BlockConfig();
         if (!initialBlock) {
             block.id = `${selectedType}_${Date.now()}`;
-            if (selectedType === 'ha_entity' && settings.display_type && settings.display_type.startsWith('small_')) {
-                block.grid_w = 2;
-                block.grid_h = 1;
-            } else {
-                block.grid_w = 3;
-                block.grid_h = 2;
+            let w = 2, h = 2;
+            if (selectedType === 'weather') { w = 2; h = 2; }
+            else if (selectedType === 'system_stats') { w = 4; h = 3; }
+            else if (selectedType === 'ha_entity') { 
+                w = settings.display_type?.startsWith('small_') ? 2 : 3;
+                h = settings.display_type?.startsWith('small_') ? 1 : 2;
             }
+            else if (selectedType === 'internet') { w = 1; h = 2; }
+            else if (selectedType === 'calendar') { w = 2; h = 2; }
+            
+            block.grid_w = w;
+            block.grid_h = h;
             block.grid_x = 0;
             block.grid_y = 999; // Place at the bottom
         }
@@ -199,6 +205,34 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSaveBlock, ini
                                         <option key={iface} value={iface}>{iface}</option>
                                     ))}
                                 </select>
+                            </div>
+                        </>
+                    )}
+
+                    {selectedBlockInfo?.type === 'internet' && (
+                        <>
+                            <div className="form-group">
+                                <label>Network Interface</label>
+                                <select 
+                                    className="form-control"
+                                    value={settings.network_interface || ''}
+                                    onChange={e => setSettings({...settings, network_interface: e.target.value})}
+                                >
+                                    <option value="">Default Route (Auto-detect)</option>
+                                    {networkInterfaces.map(iface => (
+                                        <option key={iface} value={iface}>{iface}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="form-group">
+                                <label>Max Speed (Mbps)</label>
+                                <input 
+                                    type="number" 
+                                    className="form-control"
+                                    value={settings.max_speed || 1000} 
+                                    onChange={e => setSettings({...settings, max_speed: parseInt(e.target.value) || 1000})}
+                                    min="1"
+                                />
                             </div>
                         </>
                     )}
