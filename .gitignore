@@ -17,7 +17,10 @@
 /Spec.txt
 config.json
 *_debug.json
+*_debug.jsonl
 /homemonitor/homemonitor
 /homemonitor/build/bin
 /homemonitor/frontend/node_modules
 /homemonitor/frontend/dist
+/homemonitor/*_debug.json
+/homemonitor/*_debug.jsonl
