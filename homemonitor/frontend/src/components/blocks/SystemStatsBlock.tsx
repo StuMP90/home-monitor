@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { main } from '../../../wailsjs/go/models';
 import { GetStats } from '../../../wailsjs/go/main/SystemStatsService';
+import { subscribeSysStats } from '../../services/SysStatsPoller';
 import './SystemStatsBlock.css';
 
 interface SystemStatsBlockProps {
@@ -38,20 +39,12 @@ const SystemStatsBlock: React.FC<SystemStatsBlockProps> = ({ config }) => {
     const [stats, setStats] = useState<main.SysStats | null>(null);
 
     useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                // Pass the selected network interface or empty string
-                const iface = config.settings?.network_interface || "";
-                const data = await GetStats(iface);
-                setStats(data as main.SysStats);
-            } catch (err) {
-                console.error("Failed to fetch system stats:", err);
-            }
-        };
-
-        fetchStats();
-        const interval = setInterval(fetchStats, (config.refresh_interval || 2) * 1000);
-        return () => clearInterval(interval);
+        const iface = config.settings?.network_interface || "";
+        const intervalMs = (config.refresh_interval || 2) * 1000;
+        
+        return subscribeSysStats((stats: main.SysStats) => {
+            setStats(stats);
+        }, iface, intervalMs);
     }, [config.refresh_interval, config.settings?.network_interface]);
 
     if (!stats) {

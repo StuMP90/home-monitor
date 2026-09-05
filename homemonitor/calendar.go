@@ -51,8 +51,8 @@ func (c *CalendarService) GetEvents() ([]CalEvent, error) {
 
 	parser := gocal.NewParser(resp.Body)
 	
-	// Only fetch events from today onwards up to next 30 days
-	start, end := time.Now().Truncate(24*time.Hour), time.Now().Add(30*24*time.Hour)
+	// Fetch events for the next year to ensure we have enough to show the next 7
+	start, end := time.Now().Truncate(24*time.Hour), time.Now().Add(365*24*time.Hour)
 	parser.Start, parser.End = &start, &end
 
 	if err := parser.Parse(); err != nil {

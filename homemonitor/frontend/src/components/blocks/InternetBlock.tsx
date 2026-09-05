@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GetStats } from '../../../wailsjs/go/main/SystemStatsService';
 import { main } from '../../../wailsjs/go/models';
 import { ArrowDown, ArrowUp } from 'lucide-react';
+import { subscribeSysStats } from '../../services/SysStatsPoller';
 import './InternetBlock.css';
 
 interface InternetBlockProps {
@@ -18,10 +19,8 @@ const InternetBlock: React.FC<InternetBlockProps> = ({ config }) => {
     const refreshInterval = config.settings?.refresh_interval || 2;
 
     useEffect(() => {
-        const fetchStats = async () => {
+        return subscribeSysStats((stats: main.SysStats) => {
             try {
-                const stats = await GetStats(interfaceName);
-                
                 // stats.Network.Download / Upload are in bytes per second.
                 // Convert to Megabits per second: (bytes * 8) / 1,000,000
                 const dlMbps = (stats.network.download * 8) / 1000000;
@@ -31,14 +30,10 @@ const InternetBlock: React.FC<InternetBlockProps> = ({ config }) => {
                 setUlSpeed(ulMbps);
                 setError('');
             } catch (err) {
-                console.error("Failed to fetch internet stats:", err);
+                console.error("Failed to parse internet stats:", err);
                 setError('Failed to fetch data');
             }
-        };
-
-        fetchStats();
-        const interval = setInterval(fetchStats, refreshInterval * 1000);
-        return () => clearInterval(interval);
+        }, interfaceName, refreshInterval * 1000);
     }, [interfaceName, refreshInterval]);
 
     if (error) {

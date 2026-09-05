@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/shirou/gopsutil/v3/cpu"
@@ -62,11 +63,17 @@ type SystemStatsService struct {
 	lastNetTime time.Time
 	maxNetDown  uint64
 	maxNetUp    uint64
+
+	mu             sync.Mutex
+	lastCalcTime   time.Time
+	cachedStats    SysStats
+	cachedNetStats map[string]NetStat
 }
 
 func NewSystemStatsService() *SystemStatsService {
 	return &SystemStatsService{
-		lastNetStat: make(map[string]net.IOCountersStat),
+		lastNetStat:    make(map[string]net.IOCountersStat),
+		cachedNetStats: make(map[string]NetStat),
 	}
 }
 
@@ -92,6 +99,31 @@ func (s *SystemStatsService) GetNetworkInterfaces() []string {
 }
 
 func (s *SystemStatsService) GetStats(networkInterface string) SysStats {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	// If less than 1 second has passed, return the cached stats
+	if time.Since(s.lastCalcTime) < 1*time.Second {
+		stats := s.cachedStats
+		
+		// Set the correct network stats for the requested interface
+		var selectedInterface string = networkInterface
+		if selectedInterface == "" {
+			counters, _ := net.IOCounters(true)
+			for _, c := range counters {
+				if c.Name != "lo" && c.Name != "lo0" {
+					selectedInterface = c.Name
+					break
+				}
+			}
+		}
+		if netStat, ok := s.cachedNetStats[selectedInterface]; ok {
+			stats.Network = netStat
+		}
+		
+		return stats
+	}
+
 	var stats SysStats
 
 	// CPU
@@ -161,9 +193,63 @@ func (s *SystemStatsService) GetStats(networkInterface string) SysStats {
 	now := time.Now()
 	duration := now.Sub(s.lastNetTime).Seconds()
 
+	if duration > 0 {
+		for _, currentNet := range counters {
+			lastNet, ok := s.lastNetStat[currentNet.Name]
+			
+			var down, up uint64
+			if ok {
+				down = uint64(float64(currentNet.BytesRecv-lastNet.BytesRecv) / duration)
+				up = uint64(float64(currentNet.BytesSent-lastNet.BytesSent) / duration)
+			}
+			s.lastNetStat[currentNet.Name] = currentNet
+
+			if down > s.maxNetDown {
+				s.maxNetDown = down
+			}
+			if up > s.maxNetUp {
+				s.maxNetUp = up
+			}
+
+			var ip string
+			if interfaces, err := net.Interfaces(); err == nil {
+				for _, iface := range interfaces {
+					if iface.Name == currentNet.Name {
+						for _, addr := range iface.Addrs {
+							ipStr := strings.Split(addr.Addr, "/")[0]
+							if !strings.Contains(ipStr, ":") {
+								ip = ipStr
+								break
+							}
+						}
+						break
+					}
+				}
+			}
+
+			s.cachedNetStats[currentNet.Name] = NetStat{
+				Download:    down,
+				Upload:      up,
+				MaxDownload: s.maxNetDown,
+				MaxUpload:   s.maxNetUp,
+				IP:          ip,
+			}
+		}
+	}
+	s.lastNetTime = now
+
+	// Uptime
+	if hostStat, err := host.Info(); err == nil {
+		stats.Uptime = hostStat.Uptime
+	}
+	
+	// Cache the overall stats
+	s.cachedStats = stats
+	s.lastCalcTime = now
+
+	// Return the requested interface's stats
 	var selectedInterface string = networkInterface
 	if selectedInterface == "" {
-		// try to find a default interface that is not loopback
 		for _, c := range counters {
 			if c.Name != "lo" && c.Name != "lo0" {
 				selectedInterface = c.Name
@@ -171,55 +257,8 @@ func (s *SystemStatsService) GetStats(networkInterface string) SysStats {
 			}
 		}
 	}
-
-	var down, up uint64
-	if duration > 0 {
-		for _, currentNet := range counters {
-			if currentNet.Name == selectedInterface {
-				lastNet, ok := s.lastNetStat[selectedInterface]
-				if ok {
-					down = uint64(float64(currentNet.BytesRecv-lastNet.BytesRecv) / duration)
-					up = uint64(float64(currentNet.BytesSent-lastNet.BytesSent) / duration)
-				}
-				s.lastNetStat[selectedInterface] = currentNet
-				break
-			}
-		}
-	}
-	s.lastNetTime = now
-
-	if down > s.maxNetDown {
-		s.maxNetDown = down
-	}
-	if up > s.maxNetUp {
-		s.maxNetUp = up
-	}
-
-	stats.Network.Download = down
-	stats.Network.Upload = up
-	stats.Network.MaxDownload = s.maxNetDown
-	stats.Network.MaxUpload = s.maxNetUp
-
-	// Attempt to get IP for selected interface
-	if interfaces, err := net.Interfaces(); err == nil {
-		for _, iface := range interfaces {
-			if iface.Name == selectedInterface {
-				for _, addr := range iface.Addrs {
-					// Only get IPv4
-					ip := strings.Split(addr.Addr, "/")[0]
-					if !strings.Contains(ip, ":") {
-						stats.Network.IP = ip
-						break
-					}
-				}
-				break
-			}
-		}
-	}
-
-	// Uptime
-	if hostStat, err := host.Info(); err == nil {
-		stats.Uptime = hostStat.Uptime
+	if netStat, ok := s.cachedNetStats[selectedInterface]; ok {
+		stats.Network = netStat
 	}
 
 	return stats
