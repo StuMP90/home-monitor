@@ -262,21 +262,25 @@ func (s *EcoflowService) handleMessage(payload []byte) {
 		}
 	}
 
-	if gridF := extractFloatFromMap(data, "invFreq", "acInFreq", "bpAcInFreq", "invOutFreq", "gridFreq"); gridF > 0 {
+	if gridF := extractFloatFromMap(data, "invFreq", "acInFreq", "bpAcInFreq", "invOutFreq", "gridFreq", "gridConnectionFreq"); gridF > 0 {
 		s.currentData.Grid.Freq = gridF
 	}
-	if gridV := extractFloatFromMap(data, "invVol", "acInVol", "bpAcInVol", "invOutVol", "gridVol", "gridConnectionVolts"); gridV > 0 {
+	if gridV := extractFloatFromMap(data, "invVol", "acInVol", "bpAcInVol", "invOutVol", "gridVol", "gridConnectionVolts", "gridConnectionVol"); gridV > 0 {
 		s.currentData.Grid.Volts = gridV
 	}
-	if gridA := extractFloatFromMap(data, "invAmp", "acInAmp", "bpAcInAmp", "invOutAmp", "gridAmp", "gridConnectionAmps"); gridA > 0 {
+	if gridA := extractFloatFromMap(data, "invAmp", "acInAmp", "bpAcInAmp", "invOutAmp", "gridAmp", "gridConnectionAmps", "gridConnectionAmp"); gridA > 0 {
 		s.currentData.Grid.Amps = gridA
 	}
 	
 	s.currentData.RawData = data
 	
-	// Debug dump for identifying PV2 fields
-	if b, err := json.MarshalIndent(data, "", "  "); err == nil {
-		os.WriteFile("ecoflow_debug.json", b, 0644)
+	// Debug dump for identifying PV2 fields (append as jsonl)
+	if b, err := json.Marshal(data); err == nil {
+		f, _ := os.OpenFile("ecoflow_debug.jsonl", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		if f != nil {
+			f.Write(append(b, '\n'))
+			f.Close()
+		}
 	}
 
 	// Track history (downsample to 1 point per minute)
