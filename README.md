@@ -1,5 +1,6 @@
 # Home Monitor Dashboard
 
+![Home Monitor Dashboard Screenshot](docs/assets/HomeMonitor.jpg)
 A modern, highly-customizable desktop dashboard application built with [Wails](https://wails.io/) (Go + React + TypeScript). 
 
 Home Monitor acts as a centralized "single pane of glass" to display real-time telemetry, upcoming events, and external API data. It replaces static configuration files with a fully dynamic, drag-and-drop grid interface, allowing you to configure and position blocks exactly how you want them directly from the UI.
