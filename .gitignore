@@ -22,5 +22,6 @@ config.json
 /homemonitor/build/bin
 /homemonitor/frontend/node_modules
 /homemonitor/frontend/dist
-/homemonitor/*_debug.json
-/homemonitor/*_debug.jsonl
+/homemonitor/ecoflow_debug.json
+/homemonitor/ecoflow_debug.jsonl
+
