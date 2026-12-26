@@ -17,14 +17,20 @@ const getBinColor = (type: string) => {
 
 const DudleyBinBlock: React.FC<DudleyBinBlockProps> = ({ config }) => {
     const [collections, setCollections] = useState<main.DudleyBinCollection[]>([]);
+    const [failed, setFailed] = useState(false);
 
     useEffect(() => {
         const fetchCollections = async () => {
             try {
                 const data = await GetBinCollections();
                 setCollections(data || []);
+                setFailed(false);
             } catch (err) {
                 console.error("Failed to fetch bin collections:", err);
+                // Keep the last known schedule, minus any dates that have passed
+                const today = new Date().setHours(0, 0, 0, 0);
+                setCollections(prev => prev.filter(c => new Date(c.date).getTime() >= today));
+                setFailed(true);
             }
         };
 
@@ -38,7 +44,7 @@ const DudleyBinBlock: React.FC<DudleyBinBlockProps> = ({ config }) => {
         return (
             <div className="grid-item-content bin-block loading">
                 <Trash2 size={24} className="text-muted mb-2" />
-                <span>Loading bin schedule...</span>
+                <span>{failed ? 'Bin schedule unavailable' : 'Loading bin schedule...'}</span>
             </div>
         );
     }
